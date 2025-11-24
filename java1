@@ -1,0 +1,38 @@
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+public class JenkinsCheck {
+    public static void main(String[] args) {
+        String jenkinsUrl = "http://43.204.237.242:8080"; // Replace with your Jenkins URL
+        try {
+            URL url = new URL(jenkinsUrl);
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("GET");
+            connection.setConnectTimeout(5000);
+            connection.setReadTimeout(5000);
+
+            int status = connection.getResponseCode();
+            System.out.println("Response Code: " + status);
+
+            if (status == 200) {
+                BufferedReader in = new BufferedReader(new InputStreamReader(connection.getInputStream()));
+                String inputLine;
+                StringBuilder content = new StringBuilder();
+                while ((inputLine = in.readLine()) != null) {
+                    content.append(inputLine);
+                }
+                in.close();
+                System.out.println("Jenkins is reachable!");
+                System.out.println("HTML Content: " + content.substring(0, Math.min(content.length(), 500)) + "...");
+            } else {
+                System.out.println("Failed to reach Jenkins. Status: " + status);
+            }
+
+            connection.disconnect();
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+}
